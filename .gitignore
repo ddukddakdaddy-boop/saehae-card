@@ -1,0 +1,4 @@
+preview.html
+media/*.png
+node_modules/
+__pycache__/
