@@ -3,7 +3,7 @@ import json,math,numpy as np,potrace
 from PIL import Image,ImageFilter
 from skimage.measure import label,regionprops
 K=4;out={}
-for name,s in [('bat',9095),('peach',9978),('carp',8843)]:
+for name,s in [('bat',9095),('peach',9978),('carp',8843),('butterfly',9470),('peony',9958),('crane',8611)]:
     im=Image.open(f'originals/{s}.png').convert('L').resize((800*K,800*K),Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.2))
     a=np.array(im)<128; L=label(a,connectivity=2); P=[]
     for r in regionprops(L):
