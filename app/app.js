@@ -26,8 +26,7 @@ clay:['도깨비',N('dragon2','용',4422,'67898','덕수궁 준명당 망와의 
 C.forEach(c=>{const[a,...r]=V[c.id];c.nm=a;c.n=0;c.all=[c,...r.map((x,i)=>({...c,...x,n:i+1}))];c.what=c.all.map(x=>x.nm).join(' · ')});
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,by=id=>C.find(c=>c.id===id);
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const I={back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',re:'<svg class="i" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg>',menu:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('bok:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bok:'+k,JSON.stringify(v))}catch{}}};
+const I={on:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>',off:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',re:'<svg class="i" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg>',menu:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 /* 카드 글 */
 const wid=s=>[...s].reduce((a,c)=>a+(/[\u1100-\uffff]/.test(c)?1:.55),0);
 const inner=(d,v)=>{const h=v.h||d.ph[0],L=h.split('\n'),hs=Math.max(.5,Math.min(1,6.6/Math.max(...L.map(wid)),L.length>2?2/L.length:1));
@@ -69,13 +68,14 @@ const typed=()=>{v.to=$('to').value.trim();v.fr=$('fr').value.trim();if(own)v.h=
 const tick=n=>{raf=0;if(!rc||document.hidden||!play)return;const dt=Math.min(.05,(n-last)/1000||0),e=rc.d.end;last=n;
  if(rc.t<e)rc.draw(Math.min(e,rc.t+dt));else{$('also').hidden=own1;if(still||rc.d.id==='silk'||rc.d.id==='sew'||rc.d.id==='wood')return;rc.idle+=dt;rc.draw(e,rc.idle)}raf=requestAnimationFrame(tick)};
 const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);$('also').hidden=own1;return}play=true;run()};
+const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);ring(rc.d,rc.d.ht-.1);$('also').hidden=own1;return}play=true;ring(rc.d);run()};
 let own1=false;
-const recv=(c,x,own)=>{own1=own;$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
- rc=new Card($('face'),c);rc.idle=0;rc.size();rc.draw(0);fit($('face'));play=false;$('stage').className='';$('face').onclick=start;$('face').onpointermove=e=>{if(rc&&e.pointerType==='touch')rc.tilt=e.clientX/innerWidth};
- $('again').onclick=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc.done=null;rc.idle=0;rc.draw(0);$('stage').className='';$('again').hidden=$('also').hidden=true;setTimeout(()=>{if(rc&&rc.t<=0)start()},450)};
+const recv=(c,x,own)=>{own1=own;$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="snd"></button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
+ rc=new Card($('face'),c);rc.idle=0;rc.size();rc.draw(0);fit($('face'));play=false;$('stage').className='';$('face').onclick=start;
+ const mark=()=>{$('snd').innerHTML=son?I.on:I.off;$('snd').setAttribute('aria-label',son?'소리 끄기':'소리 켜기')};mark();$('snd').onclick=()=>{son=!son;store.set('sound',son);mark();if(!son)hush();else if(rc&&play&&rc.t<rc.d.end)ring(rc.d,rc.t)};setTimeout(()=>{if(rc&&son)ready(rc.d)},120);$('face').onpointermove=e=>{if(rc&&e.pointerType==='touch')rc.tilt=e.clientX/innerWidth};
+ $('again').onclick=()=>{hush();cancelAnimationFrame(raf);raf=0;play=false;rc.done=null;rc.idle=0;rc.draw(0);$('stage').className='';$('again').hidden=$('also').hidden=true;setTimeout(()=>{if(rc&&rc.t<=0)start()},450)};
  $('also').onclick=()=>{leave();show('home');try{history.replaceState({n:'home'},'','/')}catch{}document.title='복을 보내요'};if(own)$('rb').onclick=()=>history.back()};
-const leave=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc=null;$('recv').hidden=true;$('stage').innerHTML=''};
+const leave=()=>{hush();cancelAnimationFrame(raf);raf=0;play=false;rc=null;$('recv').hidden=true;$('stage').innerHTML=''};
 $('open').onclick=()=>{go('recv');recv(d,v,true)};
 /* 뒤로가기: 한 단계씩 */
 const go=(n,a)=>{try{history.pushState({n,a},'')}catch{}};
@@ -103,8 +103,8 @@ const mode=m=>{if(m)document.documentElement.dataset.mode=m;else delete document
 [...$('mode').children].forEach(b=>b.onclick=()=>mode(b.dataset.m));mode(store.get('mode',''));
 const ro=new ResizeObserver(()=>{if(pv&&!$('edit').hidden&&pv.size()){pv.draw(d.end);fit($('pv'))}if(rc&&rc.size()){rc.draw(rc.t,rc.idle);fit($('face'))}});ro.observe($('stage'));ro.observe($('pv'));
 document.fonts?.ready.then(()=>{if(rc)fit($('face'));if(pv&&!$('edit').hidden)fit($('pv'))});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&play)run()});
-if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(play){run();if(rc&&rc.t<rc.d.end)ring(rc.d,rc.t)}});
+if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play,ring:!!sn,ac:ac&&ac.state,son},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
 /* 받은 링크로 들어왔으면 카드부터. # 없는 주소는 처음 보냈던 새해 카드 그대로 */
 /* 주소 끝의 -1~3은 문양 번호. 카톡 미리보기가 고른 문양으로 나오게 한다 */
 const[slug,num]=location.pathname.replace(/^\/|\/$|\.html$/g,'').split('-'),got0=C.find(c=>c.slug===slug);

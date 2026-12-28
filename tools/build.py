@@ -14,7 +14,7 @@ F=dict(m={i:put(f'm-{i}.js','(window.MOTIF=window.MOTIF||{}).'+i+'='+json.dumps(
        b={i:put(f'b-{i}.jpg',open(f'app/band/{i}.jpg','rb').read()) if os.path.exists(f'app/band/{i}.jpg') else '' for i in SET})
 ui,al=[put(f'font-{n}.woff2',open(f'app/font-{n}.woff2','rb').read()) for n in('ui','all')]
 css=put('app.css',R('style.css').replace('__UI__',ui).replace('__ALL__',al))
-js=put('app.js','{\nconst M={},F='+json.dumps(F)+';\n'+R('engine.js')+R('materials.js')+R('materials2.js')+R('app.js')+'}\n')
+js=put('app.js','{\nconst M={},F='+json.dumps(F)+';\n'+R('engine.js')+R('sound.js')+R('materials.js')+R('materials2.js')+R('app.js')+'}\n')
 def page(slug,title,desc,img,col,extra=''):
     return f'''<!DOCTYPE html>
 <html lang="ko" class="{'boot' if slug else ''}"><head><meta charset="utf-8">
@@ -48,7 +48,7 @@ doc=lambda t,b:f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><met
 W('privacy.html',doc('개인정보 처리방침 | 복을 보내요','''<h1>개인정보 처리방침</h1>
 <p>‘복을 보내요’는 회원가입이 없고, 이용자의 개인정보를 수집하거나 서버에 저장하지 않습니다.</p>
 <h2>이름과 문구</h2><p>카드에 적은 받는 분, 보내는 분, 인사말은 카드 링크의 # 뒤에만 담깁니다. 이 부분은 서버로 전송되지 않습니다. 다만 링크를 가진 사람은 카드를 열어 볼 수 있으니, 주소나 전화번호 같은 정보는 적지 마세요.</p>
-<h2>휴대폰에 남는 것</h2><p>보내는 분 이름과 화면 밝기 설정이 이용자의 기기에만 저장됩니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>
+<h2>휴대폰에 남는 것</h2><p>보내는 분 이름과 화면 밝기, 소리 설정이 이용자의 기기에만 저장됩니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>
 <h2>접속 기록</h2><p>이 사이트는 Cloudflare를 통해 제공됩니다. Cloudflare는 서비스 제공과 보안을 위해 IP 주소 같은 접속 정보를 처리할 수 있습니다. 광고나 방문 분석 도구는 쓰지 않습니다.</p>
 <h2>문의</h2><p><a href="https://ddukddakdaddy.com">뚝딱대디</a>에서 문의할 수 있습니다.</p><p><a href="/">복을 보내요로 돌아가기</a></p>'''))
 W('404.html',doc('카드를 찾을 수 없어요','<h1>카드를 찾을 수 없어요</h1><p>받은 링크를 다시 확인해 주세요.</p><p><a href="/">복을 보내요 열기</a></p>'))

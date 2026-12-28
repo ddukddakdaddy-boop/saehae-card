@@ -142,6 +142,48 @@ class Card{
   const dy=(1-out(sg(t,2,4.4)))*74*k+Math.sin(idle*1.1)*3.2*k*Math.min(1,idle);if(t>1)this.put(this.motif(B,t,this.tx,{key:'b',lw:1.6}),this.d.k==='plum2'?0:dy);
   x.globalCompositeOperation='source-over'}
 }
+/* 효과음: 녹음 파일 없이 카드가 열리기 전에 계산해 만든다. 재료 소리 + 마지막에 가야금풍 두세 음 */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('bok:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bok:'+k,JSON.stringify(v))}catch{}}};
+const SR=32000;
+const tune=(id,P,ht,end)=>{const n=Math.round((end+1.6)*SR),bus=()=>[0,0,0].map(()=>new Float32Array(n)),r=rnd(id.length*97+id.charCodeAt(0)),TAU=6.2832;let[A,B,wet]=bus();
+ const put=(i,v,pan,w)=>{if(i<0||i>=n)return;A[i]+=v*(1-pan*.6);B[i]+=v*(1+pan*.6);wet[i]+=v*w};
+ /* 바람, 천, 종이: 높낮이가 움직이는 고른 잡음 */
+ const wind=(t,len,f0,f1,q,g,p0=0,p1=0,rough=0)=>{let a=0,b=0,z=1,zt=1;const N=len*SR|0,o=t*SR|0;for(let i=0;i<N;i++){const u=i/N,f=2*Math.sin(Math.PI*Math.min(5200,f0*(f1/f0)**u)/SR),x=r()*2-1;b+=f*a;a+=f*(x-b-q*a);if(rough){if(i%160===0)zt=1-rough+rough*r()*2;z+=(zt-z)*.012}put(o+i,a*g*z*Math.sin(Math.PI*u**.7)**2,p0+(p1-p0)*u,.35)}};
+ /* 두드리는 소리: 재료마다 다른 울림 [높이, 세기, 길이] */
+ const hit=(t,M,g,pan=0,w=.5,at=.0012)=>{const o=t*SR|0;for(const[f,a,d]of M){const N=Math.min(n-o,d*5*SR|0),k=TAU*f/SR,h=r()*.6;for(let i=0;i<N;i++){const s=i/SR;put(o+i,Math.sin(k*i+h)*a*g*Math.exp(-s/d)*(s<at?s/at:1),pan,w)}}};
+ /* 금박 바스락 */
+ const flake=(t,g,pan)=>{const N=(.002+r()*.007)*SR|0,o=t*SR|0,f=2*Math.sin(Math.PI*(2600+r()*2500)/SR);let a=0,b=0;for(let i=0;i<N*3;i++){b+=f*a;a+=f*((i<N?r()*2-1:0)-b-.35*a);put(o+i,a*g*Math.exp(-i/N),pan,.22)}};
+ /* 줄 뜯는 소리 */
+ const string=(t,f,g,pan=0,bend=.012)=>{const L=Math.ceil(SR/f)+2,b=new Float32Array(L*2),N=Math.min(n-(t*SR|0),3*SR),o=t*SR|0,Z=b.length;let lp=0;for(let i=0;i<L;i++){lp+=.32*((r()*2-1)-lp);b[i]=lp}
+  const pk=L*.18|0,c=Float32Array.from(b.subarray(0,L));let m=0;for(let i=0;i<L;i++){b[i]=c[i]-c[(i+pk)%L]*.8;m+=b[i]/L}for(let i=0;i<L;i++)b[i]-=m;
+  let w=L,y1=0,h=0;for(let i=0;i<N;i++){const s=i/SR,D=SR/(f*(1+bend*Math.exp(-s*9)+.0022*Math.sin(TAU*5.2*s)*Math.min(1,s*1.4)))-.5,q=w-D+Z*4,j=Math.floor(q),e=q-j,x=b[j%Z]*(1-e)+b[(j+1)%Z]*e,y=(x*.5+y1*.5)*.9962;y1=x;b[w%Z]=y;w++;h+=.25*(x-h);put(o+i,(h*.75+x*.25)*g*Math.min(1,s*500)*Math.min(1,(N-i)/4000),pan,.55)}};
+ const wood=[[196,1,.05],[412,.6,.035],[730,.35,.02],[1240,.15,.012]],shell=f=>[[f,.8,.045],[f*1.72,.35,.028],[f*2.64,.15,.014]],silver=f=>[[f,.7,.42],[f*1.51,.42,.30],[f*2.24,.22,.16],[f*3.1,.08,.08]];
+ const drop=(t,f,g,pan=0)=>{const N=.22*SR|0,o=t*SR|0;let h=0;for(let i=0;i<N;i++){const s=i/SR;h+=TAU*f*(1+1.5*(1-Math.exp(-s*26)))/SR;put(o+i,Math.sin(h)*g*Math.exp(-s*22)*Math.min(1,s*400),pan,.9)}};
+ const Q={
+  silk(){[[.02,.9,0,.1],[.16,.95,-.5,-.2],[.30,.9,.5,.2],[.46,.9,0,-.1]].forEach(([t,l,a,b],i)=>wind(t,l,700,1900+i*260,1.1,.30,a,b,.55));hit(.03,[[150,1,.05],[260,.4,.03]],.16);return[[0,196],[.24,293.66],[.52,392]]},
+  paper(){wind(.05,.5,1500,700,1.2,.13,0,0,.5);wind(.15,2.1,240,620,.9,.30,-.1,.1,.35);for(let i=0;i<9;i++)flake(.3+r()*1.6,.16,r()*.8-.4);return[[0,220],[.34,329.63],[.68,293.66]]},
+  gold(){wind(0,3.1,480,1500,1,.17,-.6,.7,.3);for(let i=0;i<190;i++){const u=Math.sqrt(-2*Math.log(1-r()*.99))*.55;const t=.03+u*1.25;flake(t,.12+r()*r()*.5,-.7+u*.75+r()*.3)}return[[0,293.66],[.22,440],[.44,587.33]]},
+  silver(){wind(0,.7,900,420,1.2,.14,0,0,.3);[[.40,2093,.16],[.47,2637,.10],[.86,2349,.10],[1.02,3136,.055],[1.55,2637,.06],[2.35,2093,.035]].forEach(([t,f,g],i)=>hit(t,silver(f),g,i%2?.4:-.4,.8));return[[0,293.66],[.26,369.99],[.52,440]]},
+  cake(){hit(.26,[[118,1,.075],[236,.5,.04],[520,.2,.015]],.55,0,.35);wind(.6,1,380,1100,1.1,.17,0,.3,.25);hit(1.72,wood,.10,.3);return[[0,261.63],[.2,329.63],[.4,392]]},
+  wood(){hit(.02,silver(1180).map(([f,a,d])=>[f,a,d*.16]),.16);hit(.05,wood,.30);wind(.06,1.25,300,430,.7,.27,0,0,.75);hit(1.3,wood.map(([f,a,d])=>[f*.72,a,d*1.5]),.26);return[[0,174.61],[.3,261.63],[.6,349.23]]},
+  nacre(){const F=[1318.5,1480,1760,1975.5,2217.5];let l=-1;P.map(p=>p.s+p.e*.7).sort((a,b)=>a-b).forEach(t=>{if(t-l<.055)return;l=t;hit(t,shell(F[r()*5|0]),.10+r()*.08,r()*1.4-.7,.6)});return[[0,220],[.28,277.18],[.56,329.63]]},
+  porcelain(){drop(.02,560,.36);drop(.37,680,.16,-.4);drop(.66,610,.10,.4);wind(.1,2.6,260,520,.8,.16,-.3,.3,.4);drop(2.15,760,.12,.2);drop(2.9,860,.07,-.3);return[[0,246.94],[.26,329.63],[.52,493.88]]},
+  sew(){for(let i=0;i<7;i++)wind(.08+i*.38+r()*.07,.30,1500+r()*300,3000+r()*500,1.3,.12,i%2?.35:-.35,i%2?-.1:.1,.25);return[[0,233.08],[.22,293.66],[.44,349.23]]},
+  clay(){wind(0,3.3,230,560,.9,.30,-.5,.4,.45);[[.75,1396.9,.085],[1.12,1760,.05],[2.2,1396.9,.045]].forEach(([t,f,g],i)=>hit(t,silver(f).map(([f,a,d])=>[f,a,d*2]),g,i%2?.5:.2,1,.004));return[[0,196],[.32,246.94],[.64,293.66]]}
+ }[id]();
+ /* 재료 소리와 가락의 크기를 따로 맞춘 뒤 더한다: 가장 큰 0.4초 기준 */
+ const even=v=>{const W=SR*.4|0;let m=1e-9;for(let s=0;s+W<n;s+=W>>2){let e=0;for(let i=s;i<s+W;i++)e+=A[i]*A[i]+B[i]*B[i];m=Math.max(m,e/W/2)}const g=v/Math.sqrt(m);for(const b of[A,B,wet])for(let i=0;i<n;i++)b[i]*=g;return[A,B,wet]};
+ const fx=even({sew:.036,paper:.04,gold:.055,nacre:.045}[id]||.05);[A,B,wet]=bus();Q.forEach(([t,f],i)=>string(ht-.05+t,f,.62-.06*i,[-.2,.05,.25][i]));even(.068).forEach((b,c)=>{for(let i=0;i<n;i++)b[i]+=fx[c][i]});const dry=[A,B];
+ /* 작은 방의 울림 */
+ const O=dry.map((d,c)=>{const o=new Float32Array(n),K=[1187,1277,1423,1559].map(k=>k+c*37);for(const k of K){const b=new Float32Array(k);let j=0,l=0;for(let i=0;i<n;i++){const y=b[j];l+=.45*(y-l);b[j]=wet[i]+l*.74;o[i]+=y*.13;if(++j===k)j=0}}for(const k of[347+c*11,113+c*7]){const b=new Float32Array(k);let j=0;for(let i=0;i<n;i++){const y=b[j],x=o[i]+y*.6;b[j]=x;o[i]=y-x*.6;if(++j===k)j=0}}for(let i=0;i<n;i++)o[i]+=d[i];return o});
+ /* 끝을 부드럽게 줄이고, 튀는 소리는 둥글게 누른다 */
+ const F=SR*.9;for(const o of O)for(let i=0;i<n;i++)o[i]=.6*Math.tanh(o[i]/.6)*Math.min(1,(n-1-i)/F);return O};
+/* 재생: 카드를 누르는 순간 움직임과 함께 시작한다. 화면을 떠나면 멈춘다 */
+let ac=null,sn=null,sb={},son=store.get('sound',true);
+const hush=()=>{if(sn){const{s,g}=sn;sn=null;g.gain.setTargetAtTime(0,ac.currentTime,.03);s.stop(ac.currentTime+.2)}};
+const ready=d=>{if(sb.k!==d.k)sb={k:d.k,o:tune(d.id,M[d.k],d.ht,d.end)};return sb};
+const ring=(d,at=0)=>{hush();if(!son)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();if(navigator.audioSession)navigator.audioSession.type='ambient'}ac.resume();const c=ready(d);if(!c.b){c.b=ac.createBuffer(2,c.o[0].length,SR);c.o.forEach((x,i)=>c.b.copyToChannel(x,i))}
+ if(at>=c.b.duration)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.b;s.connect(g).connect(ac.destination);s.start(0,at);sn={s,g};s.onended=()=>{if(sn&&sn.s===s)sn=null}}catch{}};
 /* ---- 새 재료 셋 ---- */
 Object.assign(Card.prototype,{
  folds(x,seed,a,b,z=.1){const{w,h}=this,r=rnd(seed);for(let i=0;i<4;i++){const X=w*(i*.3-.1+r()*.1),W=w*(.5+r()*.25);x.save();x.translate(X,0);x.transform(1,0,-.22,1,0,0);const f=x.createLinearGradient(0,0,W,0);f.addColorStop(0,a+'0)');f.addColorStop(.42,a+z+')');f.addColorStop(.75,b+z*.5+')');f.addColorStop(1,b+'0)');x.fillStyle=f;x.fillRect(0,0,W,h);x.restore()}},
@@ -315,8 +357,7 @@ clay:['도깨비',N('dragon2','용',4422,'67898','덕수궁 준명당 망와의 
 C.forEach(c=>{const[a,...r]=V[c.id];c.nm=a;c.n=0;c.all=[c,...r.map((x,i)=>({...c,...x,n:i+1}))];c.what=c.all.map(x=>x.nm).join(' · ')});
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,by=id=>C.find(c=>c.id===id);
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const I={back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',re:'<svg class="i" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg>',menu:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('bok:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bok:'+k,JSON.stringify(v))}catch{}}};
+const I={on:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>',off:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',re:'<svg class="i" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg>',menu:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 /* 카드 글 */
 const wid=s=>[...s].reduce((a,c)=>a+(/[\u1100-\uffff]/.test(c)?1:.55),0);
 const inner=(d,v)=>{const h=v.h||d.ph[0],L=h.split('\n'),hs=Math.max(.5,Math.min(1,6.6/Math.max(...L.map(wid)),L.length>2?2/L.length:1));
@@ -358,13 +399,14 @@ const typed=()=>{v.to=$('to').value.trim();v.fr=$('fr').value.trim();if(own)v.h=
 const tick=n=>{raf=0;if(!rc||document.hidden||!play)return;const dt=Math.min(.05,(n-last)/1000||0),e=rc.d.end;last=n;
  if(rc.t<e)rc.draw(Math.min(e,rc.t+dt));else{$('also').hidden=own1;if(still||rc.d.id==='silk'||rc.d.id==='sew'||rc.d.id==='wood')return;rc.idle+=dt;rc.draw(e,rc.idle)}raf=requestAnimationFrame(tick)};
 const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);$('also').hidden=own1;return}play=true;run()};
+const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);ring(rc.d,rc.d.ht-.1);$('also').hidden=own1;return}play=true;ring(rc.d);run()};
 let own1=false;
-const recv=(c,x,own)=>{own1=own;$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
- rc=new Card($('face'),c);rc.idle=0;rc.size();rc.draw(0);fit($('face'));play=false;$('stage').className='';$('face').onclick=start;$('face').onpointermove=e=>{if(rc&&e.pointerType==='touch')rc.tilt=e.clientX/innerWidth};
- $('again').onclick=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc.done=null;rc.idle=0;rc.draw(0);$('stage').className='';$('again').hidden=$('also').hidden=true;setTimeout(()=>{if(rc&&rc.t<=0)start()},450)};
+const recv=(c,x,own)=>{own1=own;$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="snd"></button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
+ rc=new Card($('face'),c);rc.idle=0;rc.size();rc.draw(0);fit($('face'));play=false;$('stage').className='';$('face').onclick=start;
+ const mark=()=>{$('snd').innerHTML=son?I.on:I.off;$('snd').setAttribute('aria-label',son?'소리 끄기':'소리 켜기')};mark();$('snd').onclick=()=>{son=!son;store.set('sound',son);mark();if(!son)hush();else if(rc&&play&&rc.t<rc.d.end)ring(rc.d,rc.t)};setTimeout(()=>{if(rc&&son)ready(rc.d)},120);$('face').onpointermove=e=>{if(rc&&e.pointerType==='touch')rc.tilt=e.clientX/innerWidth};
+ $('again').onclick=()=>{hush();cancelAnimationFrame(raf);raf=0;play=false;rc.done=null;rc.idle=0;rc.draw(0);$('stage').className='';$('again').hidden=$('also').hidden=true;setTimeout(()=>{if(rc&&rc.t<=0)start()},450)};
  $('also').onclick=()=>{leave();show('home');try{history.replaceState({n:'home'},'','/')}catch{}document.title='복을 보내요'};if(own)$('rb').onclick=()=>history.back()};
-const leave=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc=null;$('recv').hidden=true;$('stage').innerHTML=''};
+const leave=()=>{hush();cancelAnimationFrame(raf);raf=0;play=false;rc=null;$('recv').hidden=true;$('stage').innerHTML=''};
 $('open').onclick=()=>{go('recv');recv(d,v,true)};
 /* 뒤로가기: 한 단계씩 */
 const go=(n,a)=>{try{history.pushState({n,a},'')}catch{}};
@@ -392,8 +434,8 @@ const mode=m=>{if(m)document.documentElement.dataset.mode=m;else delete document
 [...$('mode').children].forEach(b=>b.onclick=()=>mode(b.dataset.m));mode(store.get('mode',''));
 const ro=new ResizeObserver(()=>{if(pv&&!$('edit').hidden&&pv.size()){pv.draw(d.end);fit($('pv'))}if(rc&&rc.size()){rc.draw(rc.t,rc.idle);fit($('face'))}});ro.observe($('stage'));ro.observe($('pv'));
 document.fonts?.ready.then(()=>{if(rc)fit($('face'));if(pv&&!$('edit').hidden)fit($('pv'))});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&play)run()});
-if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(play){run();if(rc&&rc.t<rc.d.end)ring(rc.d,rc.t)}});
+if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play,ring:!!sn,ac:ac&&ac.state,son},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
 /* 받은 링크로 들어왔으면 카드부터. # 없는 주소는 처음 보냈던 새해 카드 그대로 */
 /* 주소 끝의 -1~3은 문양 번호. 카톡 미리보기가 고른 문양으로 나오게 한다 */
 const[slug,num]=location.pathname.replace(/^\/|\/$|\.html$/g,'').split('-'),got0=C.find(c=>c.slug===slug);
