@@ -1,39 +1,62 @@
-# 카드별 받는 화면(site/)과 시안 모음(preview.html)을 만든다: python3 tools/build.py
-import re,json,os,base64
+# 배포할 폴더(site/)를 만든다: python3 tools/build.py
+import os,re,json,hashlib,shutil
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-t=open('src/tpl.html',encoding='utf8').read()
-font=base64.b64encode(open('src/pretendard-subset.woff2','rb').read()).decode(); M=json.load(open('src/motif.json'))
-O='site'; os.makedirs(O,exist_ok=True)
-open('preview.html','w',encoding='utf8').write(t.replace('__MOTIF__',open('src/motif.json').read()).replace('__FONT__',font))
-def r(s,a,b):
-    assert s.count(a)==1,(s.count(a),a[:70]); return s.replace(a,b)
-for id,k,slug in [('silk','bat','bok'),('nacre','peach','geongang'),('porcelain','carp','iruda')]:
-    s=t
-    u=f'https://card.ddukddakdaddy.com/{slug}'
-    s=re.sub(r'<title>.*?</title>\n<meta name="claude:search"[^>]*>',lambda m:f'''<title>새해 카드가 도착했어요</title>
-<meta name="robots" content="noindex">
-<meta name="description" content="톡 눌러 열어 보세요">
-<meta property="og:type" content="website"><meta property="og:url" content="{u}">
-<meta property="og:title" content="새해 카드가 도착했어요"><meta property="og:description" content="톡 눌러 열어 보세요">
-<meta property="og:image" content="https://card.ddukddakdaddy.com/{slug}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="theme-color" content="{dict(silk='#4b1534',nacre='#0c0a0a',porcelain='#f4f7f5')[id]}"><link rel="icon" href="data:,">''',s,flags=re.S)
-    s=re.sub(r'<main>.*?</main>\n','',s,flags=re.S)
-    s=r(s,'<dialog id="dlg" aria-label="카드"><div id="stage"></div></dialog>','<main id="stage"></main>')
-    s=r(s,'main{max-width:1080px;margin:auto;padding-block:32px 56px}\n','')
-    s=re.sub(r'dialog\{[^}]*\}\n','html,body{overflow:hidden;background:#0b0b0c}\n',s)
-    s=r(s,'justify-content:space-between','justify-content:flex-end')
-    s=re.sub(r'<button id="back".*?</button>','',s,count=1)
-    s=r(s," $('back').onclick=close};","};"); s=r(s," if(!$('dlg').open)$('dlg').showModal();\n",'')
-    a=s.index("$('row').innerHTML=C.map"); b=s.index("const ro=new ResizeObserver"); s=s[:a]+s[b:]
-    s=r(s,"{paint();if(cur&&cur.size())","{if(cur&&cur.size())")
-    a=s.index("const shut=()=>"); b=s.index("document.addEventListener('visibilitychange'"); s=s[:a]+s[b:]
-    s=r(s,"ro.observe($('row'));\n",''); s=r(s,"{paint();route()}",f"open('{id}')")
-    # 이 카드의 문양만 싣기
-    a=s.index("{const b=M.bat;b[0].s"); b=s.index("const noise="); blk=s[a:b]
-    ls=blk.split('\n'); pick={'bat':'{'+ls[0][1:]+'}','peach':'{'+ls[1].strip()+'}','carp':'{'+'\n'.join(ls[2:]).strip()}[k]
-    s=s[:a]+pick+'\n'+s[b:]
-    s=s.replace('__MOTIF__',json.dumps({k:M[k]},separators=(',',':'))).replace('__FONT__',font)
-    open(f'{O}/{slug}.html','w',encoding='utf8').write(s); print(slug,len(s)//1024,'KB')
-open(O+'/_redirects','w').write('/ /bok 302\n')
-open(O+'/_headers','w').write('/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n')
-open(O+'/404.html','w',encoding='utf8').write('<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>카드를 찾을 수 없어요</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#4b1534;color:#ffeccd;font:600 18px/1.6 sans-serif;text-align:center"><p>카드를 찾을 수 없어요.<br>받은 링크를 다시 확인해 주세요.</p>')
+R=lambda f:open('app/'+f,encoding='utf8').read()
+H='https://card.ddukddakdaddy.com'
+shutil.rmtree('site/a',ignore_errors=True);os.makedirs('site/a')
+def put(name,b):
+    if isinstance(b,str): b=b.encode()
+    n,e=name.rsplit('.',1);p=f'a/{n}.{hashlib.sha256(b).hexdigest()[:10]}.{e}';open('site/'+p,'wb').write(b);return '/'+p
+SET=dict(silk=['bat','fu','plum'],paper=['mum','bamboo','chilbo'],gold=['nabi','peony2','pair'],silver=['butterfly','phoenix','turtle'],cake=['pome','grape','lotus'],wood=['crane','deer','pine2'],nacre=['peach','pine','su'],porcelain=['carp','dragon','plum2'],sew=['peony','vine','phoenix2'],clay=['goblin','dragon2','phoenix3'])
+SLUG=dict(silk=('bok','새해','#4b1534'),paper=('gamsa','감사','#3a1a0a'),gold=('sarang','사랑','#ecb0b3'),silver=('gyeolhon','결혼 축하','#c3d8d0'),cake=('agi','아기 축하','#eabf56'),wood=('saengsin','생신 축하','#8a5029'),nacre=('geongang','건강을 바라는','#0c0a0a'),porcelain=('iruda','응원','#edf0ee'),sew=('gaeop','개업 축하','#17324a'),clay=('isa','이사 축하','#232a3a'))
+M=json.load(open('src/motif.json'))
+F=dict(m={i:put(f'm-{i}.js','(window.MOTIF=window.MOTIF||{}).'+i+'='+json.dumps({k:M[k] for k in ks},separators=(',',':'))) for i,ks in SET.items()},
+       b={i:put(f'b-{i}.jpg',open(f'app/band/{i}.jpg','rb').read()) if os.path.exists(f'app/band/{i}.jpg') else '' for i in SET})
+ui,al=[put(f'font-{n}.woff2',open(f'app/font-{n}.woff2','rb').read()) for n in('ui','all')]
+css=put('app.css',R('style.css').replace('__UI__',ui).replace('__ALL__',al))
+js=put('app.js','{\nconst M={},F='+json.dumps(F)+';\n'+R('engine.js')+R('materials.js')+R('materials2.js')+R('app.js')+'}\n')
+def page(slug,title,desc,img,col,extra=''):
+    return f'''<!DOCTYPE html>
+<html lang="ko" class="{'boot' if slug else ''}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title><meta name="description" content="{desc}">
+{'<meta name="robots" content="noindex">' if slug else f'<link rel="canonical" href="{H}/">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="복을 보내요"><meta property="og:url" content="{H}/{slug}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:image" content="{H}/{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="{col}"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="{ui}" as="font" type="font/woff2" crossorigin>{extra}
+<link rel="stylesheet" href="{css}"></head><body>
+{R('body.html')}<script src="{js}"></script></body></html>
+'''
+W=lambda f,s:open('site/'+f,'w',encoding='utf8').write(s)
+W('index.html',page('','복을 보내요','마음에 맞는 우리 전통문양 카드를 골라 이름을 담아 보내세요','home.jpg','#a3172c'))
+for i,(s,t,c) in SLUG.items(): W(s+'.html',page(s,t+' 카드가 도착했어요','톡 눌러 열어 보세요',s+'.jpg',c,f'\n<link rel="preload" href="{F["m"][i]}" as="script">'))
+W('manifest.webmanifest',json.dumps(dict(id='/',name='복을 보내요',short_name='복을 보내요',description='마음에 맞는 우리 전통문양 카드',lang='ko',start_url='/',scope='/',display='standalone',background_color='#a3172c',theme_color='#a3172c',icons=[dict(src='/icon-192.png',sizes='192x192',type='image/png'),dict(src='/icon-512.png',sizes='512x512',type='image/png'),dict(src='/icon-512.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False))
+ver=hashlib.sha256((js+css).encode()).hexdigest()[:10];core=['/',css,js,ui,'/icon-192.png',*F['b'].values()]
+W('sw.js',f'''/* 화면은 네트워크 먼저, 이름에 지문이 있는 파일(/a/)은 저장본 먼저 */
+const V='bok-{ver}',CORE={json.dumps(core)},ALL={json.dumps(core+list(F['m'].values()))};
+addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(async ks=>{{const c=await caches.open(V);for(const k of ks)if(k!==V&&k.startsWith('bok-')){{const o=await caches.open(k);for(const r of await o.keys()){{const p=new URL(r.url).pathname;if(ALL.includes(p)&&!await c.match(r))await c.put(r,await o.match(r))}}await caches.delete(k)}}await clients.claim()}})));
+addEventListener('fetch',e=>{{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+ if(u.pathname.startsWith('/a/'))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(s=>{{if(s.ok){{const c=s.clone();e.waitUntil(caches.open(V).then(q=>q.put(r,c)))}}return s}})));
+ else if(r.mode==='navigate')e.respondWith(fetch(r).then(s=>{{if(s.ok&&!s.redirected){{const c=s.clone();e.waitUntil(caches.open(V).then(q=>q.put(u.pathname,c)))}}return s}}).catch(async()=>await caches.match(u.pathname)||await caches.match('/')))}});
+''')
+doc=lambda t,b:f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="{css}"><style>html,body{{height:auto;overflow:auto}}main{{max-width:620px;margin:auto;padding:28px 20px 56px}}h1{{margin-bottom:16px}}h2{{font-size:18px;margin:28px 0 6px}}p{{margin:0 0 10px}}a{{color:inherit}}</style></head><body><main>{b}</main></body></html>'
+W('privacy.html',doc('개인정보 처리방침 | 복을 보내요','''<h1>개인정보 처리방침</h1>
+<p>‘복을 보내요’는 회원가입이 없고, 이용자의 개인정보를 수집하거나 서버에 저장하지 않습니다.</p>
+<h2>이름과 문구</h2><p>카드에 적은 받는 분, 보내는 분, 인사말은 카드 링크의 # 뒤에만 담깁니다. 이 부분은 서버로 전송되지 않습니다. 다만 링크를 가진 사람은 카드를 열어 볼 수 있으니, 주소나 전화번호 같은 정보는 적지 마세요.</p>
+<h2>휴대폰에 남는 것</h2><p>보내는 분 이름과 화면 밝기 설정이 이용자의 기기에만 저장됩니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>
+<h2>접속 기록</h2><p>이 사이트는 Cloudflare를 통해 제공됩니다. Cloudflare는 서비스 제공과 보안을 위해 IP 주소 같은 접속 정보를 처리할 수 있습니다. 광고나 방문 분석 도구는 쓰지 않습니다.</p>
+<h2>문의</h2><p><a href="https://ddukddakdaddy.com">뚝딱대디</a>에서 문의할 수 있습니다.</p><p><a href="/">복을 보내요로 돌아가기</a></p>'''))
+W('404.html',doc('카드를 찾을 수 없어요','<h1>카드를 찾을 수 없어요</h1><p>받은 링크를 다시 확인해 주세요.</p><p><a href="/">복을 보내요 열기</a></p>'))
+W('_headers',"""/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/a/*
+  Cache-Control: public, max-age=31536000, immutable
+""")
+if os.path.exists('site/_redirects'): os.remove('site/_redirects')
+print('js',os.path.getsize('site'+js)//1024,'css',os.path.getsize('site'+css)//1024,'ui',os.path.getsize('site'+ui)//1024,'all',os.path.getsize('site'+al)//1024,{k:os.path.getsize('site'+v)//1024 for k,v in F['m'].items()})

@@ -1,3 +1,0 @@
-// 카톡 미리보기 그림(site/*.jpg): node tools/og.js (playwright 필요)
-const path=require('path'),R=path.join(__dirname,'..','site');
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const[g,t,y,W=900,H=1600]of[['bok',0,0,1200,630],['geongang',2.5,560],['iruda',2.0,375]]){const o=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1200/W});await o.goto('file://'+R+'/'+g+'.html');await o.waitForSelector('#face');await o.addStyleTag({content:'#stage{width:100%!important}.t,.bar{visibility:hidden}'});await o.waitForTimeout(300);await o.evaluate(t=>seekCard(t),t);await o.screenshot({path:`${R}/${g}.jpg`,type:'jpeg',quality:88,clip:{x:0,y,width:W,height:W*.525}})}await b.close()})()

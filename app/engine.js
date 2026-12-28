@@ -2,7 +2,7 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sg=(t,a,b)=>cl((t-a)/(b-a)),
  io=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2,out=x=>1-((1-x)**3),lerp=(a,b,x)=>a+(b-a)*x;
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
-for(const k in M)M[k].forEach(p=>p.p=new Path2D(p.d));
+const prep=M=>{
 /* 새 문양의 순서: 시작점에서 가까운 조각부터 */
 {const T=(k,ox,oy,s0,span,e)=>{const D=M[k].map(p=>Math.hypot(p.x-ox,p.y-oy)),m=Math.max(1,...D);M[k].forEach((p,i)=>{p.s=s0+D[i]/m*span;p.e=typeof e==='number'?(p.a>3000?e*1.7:e):e(p)})};
  T('fu',250,250,1.1,.9,1.1);T('plum',400,420,1.2,1.9,.8);M.plum[0].s=1.05;M.plum[0].e=1.9;
@@ -25,12 +25,13 @@ for(const k in M)M[k].forEach(p=>p.p=new Path2D(p.d));
  M.butterfly.forEach(p=>{p.s=.9+Math.abs(p.x-400)/300*1.5;p.e=p.a>1500?1.5:.7});
  const poly='M112 430L126 396L225 333L262 333L262 285L395 285L410 332L640 332L674 396L688 432L560 440L462 452L462 552L352 552L352 452L240 442Z',b0=M.crane[0],inv=new Path2D('M0 0H800V800H0Z'+poly);
  M.crane.splice(0,1,{...b0,clip:inv,s:.9,e:2},{...b0,clip:new Path2D(poly),bird:1,s:2.1,e:1.9});M.crane.forEach((p,i)=>{if(i>1){p.s=1.2+(p.y-120)/600*1.2;p.e=.9}});}
+};
 const noise=(w,h,a,seed)=>{const c=mk(w,h),x=c.getContext('2d'),d=x.createImageData(c.width,c.height),r=rnd(seed);
  for(let i=0;i<d.data.length;i+=4){const v=r()>.5?255:0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=r()*a*255}x.putImageData(d,0,0);return c};
 
 class Card{
  constructor(el,d,st){this.el=el;this.d=d;this.st=st;this.cv=el.querySelector('canvas');this.x=this.cv.getContext('2d');this.q=s=>el.querySelector(s)}
- size(){const r=this.el.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,window.cardCap||2),w=Math.round(this.el.clientWidth*q),h=Math.round(this.el.clientHeight*q);
+ size(){const r=this.el.getBoundingClientRect(),q=this.q1||Math.min(devicePixelRatio||1,window.cardCap||2),w=Math.round(this.el.clientWidth*q),h=Math.round(this.el.clientHeight*q);
   if(!w||!h||(w===this.w&&h===this.h))return false;this.w=this.cv.width=w;this.h=this.cv.height=h;
   const id=this.d.id,[A,H,X,Y]={silk:[1.2,.7,.5,.32],nacre:[1.17,.7,.52,.525],porcelain:[1.19,.58,.5,.30],silver:[1.02,.5,.5,.30],sew:[1.2,.62,.5,.505],wood:[1.1,.58,.5,.295],paper:[1.12,.6,.5,.505],gold:[1.1,.56,.5,.31],cake:[1.1,.58,.5,.295],clay:[1.1,.58,.5,.295]}[id],o=this.ov;
   this.S=Math.ceil(o?o.S:Math.min(w*A,h*H)*(this.d.z||1));this.k=this.S/800;this.cx=o?o.x:w*X;this.cy=o?o.y:this.wall?h*.5:h*(this.d.y||Y);this.fl2=this.mini=null;

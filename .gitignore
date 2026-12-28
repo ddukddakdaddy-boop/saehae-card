@@ -2,3 +2,4 @@ preview.html
 media/*.png
 node_modules/
 __pycache__/
+__pycache__/

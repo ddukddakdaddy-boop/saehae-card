@@ -45,8 +45,13 @@ const fit=el=>{const H=el.clientHeight,W=el.clientWidth;if(!H||!el.querySelector
 const enc=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([v.to,v.h,v.fr,v.n||0])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>{try{const[a,b,c,n]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()))),z=(x,n)=>String(x||'').slice(0,n);return{to:z(a,12),h:z(b,40),fr:z(c,12),n:n===1||n===2?n:0}}catch{return{to:'',h:'',fr:'',n:0}}};
 const link=(d,v)=>'https://card.ddukddakdaddy.com/'+d.slug+'#'+enc(v);
+/* 문양 파일: 마음을 고르거나 카드를 받을 때 그 마음의 것만 받는다 */
+const got={},need=id=>got[id]=got[id]||new Promise((ok,no)=>{const e=document.createElement('script');e.src=F.m[id];e.onload=()=>{const add=window.MOTIF[id];for(const k in add)add[k].forEach(p=>p.p=new Path2D(p.d));
+ /* 순서 정하기는 문양 전체를 가정하므로, 아직 없는 문양 자리에는 빈 것을 준다 */
+ prep(new Proxy(add,{get:(o,k)=>k in o?o[k]:Array.from({length:60},()=>({d:'',x:0,y:0,a:0,n:0,b:[0,0,0,0]})),set:(o,k,v)=>(k in o&&(o[k]=v),true)}));Object.assign(M,add);ok()};e.onerror=()=>{delete got[id];e.remove();no()};document.head.append(e)});
+const load=(id,f)=>need(id).then(f,()=>toast('연결이 불안정해요. 잠시 뒤 다시 눌러 주세요'));
 /* 첫 화면 */
-$('bands').innerHTML=C.map(d=>`<button class="band ${d.id}" id="b-${d.id}" style="background-image:url(${B[d.id]})"><b>${d.name}</b><small>${d.what}</small></button>`).join('');
+$('bands').innerHTML=C.map(d=>`<button class="band ${d.id}" id="b-${d.id}" style="background-image:url(${F.b[d.id]})"><b>${d.name}</b><small>${d.what}</small></button>`).join('');
 let d=null,v=store.get('draft',{to:'',h:'',fr:''}),own=false,pv=null,rc=null,raf=0,last=0,play=false;
 const show=n=>{$('home').hidden=n!=='home';$('edit').hidden=n!=='edit'};
 const swap=f=>document.startViewTransition&&!still?document.startViewTransition(f):f();
@@ -57,34 +62,40 @@ const pats=()=>{const c=by(d.id);$('pats').innerHTML=c.all.map(x=>`<button type=
 const chips=()=>{$('chips').innerHTML=d.ph.map((p,i)=>`<button type="button" id="ch${i}" aria-pressed="${!own&&v.h===p}">${p.replace('\n',' ')}</button>`).join('')+`<button type="button" id="cho" aria-pressed="${own}">직접 쓰기</button>`;
  d.ph.forEach((p,i)=>$('ch'+i).onclick=()=>{own=false;v.h=p;chips();draw()});$('cho').onclick=()=>{own=true;chips();$('txt').value=v.h;$('txt').focus()};$('txt').hidden=!own};
 const edit=id=>{d=by(id);own=false;v.h=d.ph[0];v.n=0;pats();$('et').textContent=d.name+' 카드';$('to').value=v.to;$('fr').value=v.fr;show('edit');chips();draw();document.querySelector('.scroll').scrollTop=0};
-C.forEach(c=>$('b-'+c.id).onclick=()=>{go('edit',c.id);$('b-'+c.id).style.viewTransitionName='card';swap(()=>{$('b-'+c.id).style.viewTransitionName='';$('pv').style.viewTransitionName='card';edit(c.id)});setTimeout(()=>$('pv').style.viewTransitionName='',600)});
+C.forEach(c=>{const b=$('b-'+c.id);b.onpointerdown=()=>need(c.id).catch(()=>{});b.onclick=()=>load(c.id,()=>{if($('home').hidden)return;go('edit',c.id);b.style.viewTransitionName='card';swap(()=>{b.style.viewTransitionName='';$('pv').style.viewTransitionName='card';edit(c.id)});setTimeout(()=>$('pv').style.viewTransitionName='',600)})});
 const typed=()=>{v.to=$('to').value.trim();v.fr=$('fr').value.trim();if(own)v.h=$('txt').value.split('\n').slice(0,3).join('\n').trim()||d.ph[0];store.set('draft',{to:'',h:'',fr:v.fr});draw()};
 ['to','fr','txt'].forEach(i=>$(i).oninput=typed);
 /* 받는 화면 */
 const tick=n=>{raf=0;if(!rc||document.hidden||!play)return;const dt=Math.min(.05,(n-last)/1000||0),e=rc.d.end;last=n;
- if(rc.t<e)rc.draw(Math.min(e,rc.t+dt));else{$('also').hidden=false;if(still||rc.d.id==='silk'||rc.d.id==='sew'||rc.d.id==='wood')return;rc.idle+=dt;rc.draw(e,rc.idle)}raf=requestAnimationFrame(tick)};
+ if(rc.t<e)rc.draw(Math.min(e,rc.t+dt));else{$('also').hidden=own1;if(still||rc.d.id==='silk'||rc.d.id==='sew'||rc.d.id==='wood')return;rc.idle+=dt;rc.draw(e,rc.idle)}raf=requestAnimationFrame(tick)};
 const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);$('also').hidden=false;return}play=true;run()};
-const recv=(c,x,own)=>{$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
+const start=()=>{if(!rc||play)return;$('stage').className='lit';$('again').hidden=false;if(still){rc.draw(rc.d.end);$('also').hidden=own1;return}play=true;run()};
+let own1=false;
+const recv=(c,x,own)=>{own1=own;$('recv').hidden=false;$('stage').innerHTML=`<button class="card ${c.id}" id="face" aria-label="${c.tap}">${inner(c,x)}</button><div class="bar ${c.id}">${own?`<button class="ic" id="rb" aria-label="뒤로">${I.back}</button>`:''}<button id="also" hidden>나도 보내기</button><button class="ic" id="again" aria-label="다시 보기" hidden>${I.re}</button></div>`;
  rc=new Card($('face'),c);rc.idle=0;rc.size();rc.draw(0);fit($('face'));play=false;$('stage').className='';$('face').onclick=start;$('face').onpointermove=e=>{if(rc&&e.pointerType==='touch')rc.tilt=e.clientX/innerWidth};
  $('again').onclick=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc.done=null;rc.idle=0;rc.draw(0);$('stage').className='';$('again').hidden=$('also').hidden=true;setTimeout(()=>{if(rc&&rc.t<=0)start()},450)};
- $('also').onclick=()=>own?history.back():(leave(),show('home'));if(own)$('rb').onclick=()=>history.back()};
+ $('also').onclick=()=>{leave();show('home');try{history.replaceState({n:'home'},'','/')}catch{}document.title='복을 보내요'};if(own)$('rb').onclick=()=>history.back()};
 const leave=()=>{cancelAnimationFrame(raf);raf=0;play=false;rc=null;$('recv').hidden=true;$('stage').innerHTML=''};
 $('open').onclick=()=>{go('recv');recv(d,v,true)};
 /* 뒤로가기: 한 단계씩 */
 const go=(n,a)=>{try{history.pushState({n,a},'')}catch{}};
 const sheets=['send','info','wall'];
 const sheet=n=>{go(n);$(n).showModal()};
-addEventListener('popstate',e=>{const n=e.state?.n||'home';sheets.forEach(s=>{if(s!==n&&$(s).open)$(s).close()});if(n!=='recv')leave();if(n==='home')swap(()=>show('home'));else if(n==='edit'&&(!d||$('edit').hidden))edit(e.state.a)});
+addEventListener('popstate',e=>{const n=e.state?.n||'home';sheets.forEach(s=>{if(s!==n&&$(s).open)$(s).close()});if(n!=='recv')leave();if(n==='home')swap(()=>show('home'));else if(n==='edit'&&(!d||$('edit').hidden))load(e.state.a,()=>edit(e.state.a))});
 sheets.forEach(s=>{$(s).addEventListener('cancel',e=>{e.preventDefault();history.back()});$(s).onclick=e=>{if(e.target===$(s))history.back()}});
 $('eb').onclick=()=>history.back();
 let tm;const toast=s=>{$('toast').textContent=s;$('toast').className='on';clearTimeout(tm);tm=setTimeout(()=>$('toast').className='',2200)};
-/* 보내기 */
-$('go').onclick=()=>{const u=link(d,v),m=`${v.to?v.to+' 님, ':''}${v.fr?v.fr+'입니다. ':''}마음을 담은 카드를 보냅니다.`;$('msg').textContent=m;sheet('send');
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(m+'\n'+u);toast('복사했어요')}catch{toast('복사하지 못했어요')}}};
+/* 보내기: 휴대폰의 공유 창을 열고, 없으면 복사할 수 있게 한다 */
+const note=()=>`${v.to?v.to+' 님, ':''}${v.fr?v.fr+'입니다. ':''}마음을 담은 카드를 보냅니다.`;
+$('go').onclick=async()=>{const u=link(d,v),m=note();if(navigator.share){try{await navigator.share({text:m,url:u});return}catch(e){if(e.name==='AbortError')return}}
+ $('msg').textContent=m+'\n'+u;sheet('send')};
+$('copy').onclick=async()=>{const x=$('msg').textContent;try{await navigator.clipboard.writeText(x);toast('복사했어요. 카톡에 붙여 넣으세요')}catch{const g=document.createRange();g.selectNodeContents($('msg'));const q=getSelection();q.removeAllRanges();q.addRange(g);toast(document.execCommand('copy')?'복사했어요. 카톡에 붙여 넣으세요':'글을 길게 눌러 복사해 주세요')}};
 /* 배경화면 */
-const wall=()=>{const e=document.createElement('div');e.className='card '+d.id;e.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:780px';e.innerHTML=inner(d,v);document.body.append(e);const k=window.cardCap;window.cardCap=3;const q=devicePixelRatio;const c=new Card(e,d);c.wall=true;c.size();c.draw(d.end);window.cardCap=k;const u=c.cv.toDataURL('image/jpeg',.92);e.remove();return u};
-$('wp').onclick=()=>{sheet('wall');$('wimg').removeAttribute('src');setTimeout(()=>$('wimg').src=wall(),60)};
+const wall=()=>{const e=document.createElement('div');e.className='card '+d.id;e.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:780px';e.innerHTML=inner(d,v);document.body.append(e);const c=new Card(e,d);c.wall=true;c.q1=3;c.size();c.draw(d.end);return new Promise(ok=>c.cv.toBlob(b=>{e.remove();ok(b)},'image/jpeg',.93))};
+let wu='';$('wp').onclick=()=>{sheet('wall');$('wimg').removeAttribute('src');$('wsave').hidden=true;setTimeout(async()=>{const b=await wall();if(wu)URL.revokeObjectURL(wu);wu=URL.createObjectURL(b);$('wimg').src=wu;$('wsave').href=wu;$('wsave').download='복을보내요-'+d.nm+'.jpg';$('wsave').hidden=false},60)};
+/* 앱으로 설치 */
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('ib').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('inst').hidden=true};
 /* 안내, 밝기 */
 $('menu').onclick=()=>sheet('info');
 $('src').innerHTML=C.flatMap(c=>c.all).map(c=>`<a href="https://www.culture.go.kr/portal/cltKnw/dsignPtt/userView.do?menuNo=200057&seq=${c.no}&did=${c.did}">${c.o} (${c.no})</a>`).join('');
@@ -93,4 +104,10 @@ const mode=m=>{if(m)document.documentElement.dataset.mode=m;else delete document
 const ro=new ResizeObserver(()=>{if(pv&&!$('edit').hidden&&pv.size()){pv.draw(d.end);fit($('pv'))}if(rc&&rc.size()){rc.draw(rc.t,rc.idle);fit($('face'))}});ro.observe($('stage'));ro.observe($('pv'));
 document.fonts?.ready.then(()=>{if(rc)fit($('face'));if(pv&&!$('edit').hidden)fit($('pv'))});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&play)run()});
-window.T={seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false),band(id,o){const e=$('stage');recv(by(id),{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)},dec,enc,fit};
+if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o)=>need(id).then(()=>{recv(by(id),{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
+/* 받은 링크로 들어왔으면 카드부터. # 없는 주소는 처음 보냈던 새해 카드 그대로 */
+const slug=location.pathname.replace(/^\/|\/$|\.html$/g,''),got0=C.find(c=>c.slug===slug);
+if(got0){$('home').hidden=true;$('recv').hidden=false;const x=location.hash.length>1?dec(location.hash.slice(1)):{to:'',h:slug==='iruda'?got0.ph[1]:'',fr:'',n:0};
+ const run0=()=>need(got0.id).then(()=>recv(got0.all[x.n],x,false),()=>{$('stage').innerHTML='<button class="retry">연결이 불안정해요.<br>눌러서 다시 열기</button>';$('stage').firstChild.onclick=run0});run0()}
+document.documentElement.classList.remove('boot');
+if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
