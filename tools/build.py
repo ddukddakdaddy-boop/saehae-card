@@ -57,6 +57,6 @@ W('_headers',"""/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /a/*
   Cache-Control: public, max-age=31536000, immutable
-""")
+"""+''.join(f"/{p}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n" for p in ['','privacy',*[v[0] for v in SLUG.values()]]))  # no-transform: 통계 코드가 끼어들지 못하게
 if os.path.exists('site/_redirects'): os.remove('site/_redirects')
 print('js',os.path.getsize('site'+js)//1024,'css',os.path.getsize('site'+css)//1024,'ui',os.path.getsize('site'+ui)//1024,'all',os.path.getsize('site'+al)//1024,{k:os.path.getsize('site'+v)//1024 for k,v in F['m'].items()})

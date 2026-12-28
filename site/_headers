@@ -5,3 +5,27 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /a/*
   Cache-Control: public, max-age=31536000, immutable
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/bok
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gamsa
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/sarang
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gyeolhon
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/agi
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/saengsin
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/geongang
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/iruda
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gaeop
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/isa
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
