@@ -44,7 +44,7 @@ const fit=el=>{const H=el.clientHeight,W=el.clientWidth;if(!H||!el.querySelector
 /* 링크: 이름과 문구는 # 뒤에만 담겨 서버로 가지 않는다 */
 const enc=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([v.to,v.h,v.fr,v.n||0])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>{try{const[a,b,c,n]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()))),z=(x,n)=>String(x||'').slice(0,n);return{to:z(a,12),h:z(b,40),fr:z(c,12),n:n===1||n===2?n:0}}catch{return{to:'',h:'',fr:'',n:0}}};
-const link=(d,v)=>'https://card.ddukddakdaddy.com/'+d.slug+'#'+enc(v);
+const link=(d,v)=>'https://card.ddukddakdaddy.com/'+d.slug+'-'+((v.n||0)+1)+'#'+enc(v);
 /* 문양 파일: 마음을 고르거나 카드를 받을 때 그 마음의 것만 받는다 */
 const got={},need=id=>got[id]=got[id]||new Promise((ok,no)=>{const e=document.createElement('script');e.src=F.m[id];e.onload=()=>{const add=window.MOTIF[id];for(const k in add)add[k].forEach(p=>p.p=new Path2D(p.d));
  /* 순서 정하기는 문양 전체를 가정하므로, 아직 없는 문양 자리에는 빈 것을 준다 */
@@ -104,10 +104,11 @@ const mode=m=>{if(m)document.documentElement.dataset.mode=m;else delete document
 const ro=new ResizeObserver(()=>{if(pv&&!$('edit').hidden&&pv.size()){pv.draw(d.end);fit($('pv'))}if(rc&&rc.size()){rc.draw(rc.t,rc.idle);fit($('face'))}});ro.observe($('stage'));ro.observe($('pv'));
 document.fonts?.ready.then(()=>{if(rc)fit($('face'));if(pv&&!$('edit').hidden)fit($('pv'))});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&play)run()});
-if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o)=>need(id).then(()=>{recv(by(id),{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
+if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
 /* 받은 링크로 들어왔으면 카드부터. # 없는 주소는 처음 보냈던 새해 카드 그대로 */
-const slug=location.pathname.replace(/^\/|\/$|\.html$/g,''),got0=C.find(c=>c.slug===slug);
-if(got0){$('home').hidden=true;$('recv').hidden=false;const x=location.hash.length>1?dec(location.hash.slice(1)):{to:'',h:slug==='iruda'?got0.ph[1]:'',fr:'',n:0};
+/* 주소 끝의 -1~3은 문양 번호. 카톡 미리보기가 고른 문양으로 나오게 한다 */
+const[slug,num]=location.pathname.replace(/^\/|\/$|\.html$/g,'').split('-'),got0=C.find(c=>c.slug===slug);
+if(got0){$('home').hidden=true;$('recv').hidden=false;const x=location.hash.length>1?dec(location.hash.slice(1)):{to:'',h:slug==='iruda'&&!num?got0.ph[1]:'',fr:'',n:num==='2'||num==='3'?num-1:0};
  const run0=()=>need(got0.id).then(()=>recv(got0.all[x.n],x,false),()=>{$('stage').innerHTML='<button class="retry">연결이 불안정해요.<br>눌러서 다시 열기</button>';$('stage').firstChild.onclick=run0});run0()}
 document.documentElement.classList.remove('boot');
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

@@ -31,7 +31,9 @@ def page(slug,title,desc,img,col,extra=''):
 '''
 W=lambda f,s:open('site/'+f,'w',encoding='utf8').write(s)
 W('index.html',page('','복을 보내요','마음에 맞는 우리 전통문양 카드를 골라 이름을 담아 보내세요','home.jpg','#a3172c'))
-for i,(s,t,c) in SLUG.items(): W(s+'.html',page(s,t+' 카드가 도착했어요','톡 눌러 열어 보세요',s+'.jpg',c,f'\n<link rel="preload" href="{F["m"][i]}" as="script">'))
+# 번호 없는 주소는 처음 보낸 링크용, -1~3은 문양마다 미리보기가 다른 링크
+for i,(s,t,c) in SLUG.items():
+  for n in ('','-1','-2','-3'): W(s+n+'.html',page(s+n,t+' 카드가 도착했어요','톡 눌러 열어 보세요',f'p/{s}{n or "-1"}.jpg',c,f'\n<link rel="preload" href="{F["m"][i]}" as="script">'))
 W('manifest.webmanifest',json.dumps(dict(id='/',name='복을 보내요',short_name='복을 보내요',description='마음에 맞는 우리 전통문양 카드',lang='ko',start_url='/',scope='/',display='standalone',background_color='#a3172c',theme_color='#a3172c',icons=[dict(src='/icon-192.png',sizes='192x192',type='image/png'),dict(src='/icon-512.png',sizes='512x512',type='image/png'),dict(src='/icon-512.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False))
 ver=hashlib.sha256((js+css).encode()).hexdigest()[:10];core=['/',css,js,ui,'/icon-192.png',*F['b'].values()]
 W('sw.js',f'''/* 화면은 네트워크 먼저, 이름에 지문이 있는 파일(/a/)은 저장본 먼저 */
@@ -57,6 +59,6 @@ W('_headers',"""/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /a/*
   Cache-Control: public, max-age=31536000, immutable
-"""+''.join(f"/{p}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n" for p in ['','privacy',*[v[0] for v in SLUG.values()]]))  # no-transform: 통계 코드가 끼어들지 못하게
+"""+''.join(f"/{p}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n" for p in ['','privacy',*[v[0]+n for v in SLUG.values() for n in ('','-1','-2','-3')]]))  # no-transform: 통계 코드가 끼어들지 못하게
 if os.path.exists('site/_redirects'): os.remove('site/_redirects')
 print('js',os.path.getsize('site'+js)//1024,'css',os.path.getsize('site'+css)//1024,'ui',os.path.getsize('site'+ui)//1024,'all',os.path.getsize('site'+al)//1024,{k:os.path.getsize('site'+v)//1024 for k,v in F['m'].items()})

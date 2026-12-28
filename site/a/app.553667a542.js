@@ -236,11 +236,14 @@ Object.assign(Card.prototype,{
  pre_gold(){const{w,h,S}=this,c=mk(w,h),x=c.getContext('2d'),r=rnd(23);let G=x.createLinearGradient(0,0,w*.8,h);G.addColorStop(0,'#f3c3c3');G.addColorStop(1,'#dc959e');x.fillStyle=G;x.fillRect(0,0,w,h);this.weave(x,'255,250,246','120,30,50',4);this.folds(x,15,'rgba(255,246,240,','rgba(130,30,55,',.14);this.bg=c;
   const s=mk(S,S),y=this.g(s);G=y.createLinearGradient(80,90,720,710);[[0,'#fbe9a8'],[.16,'#cf9a34'],[.33,'#f3d47c'],[.5,'#b97d1f'],[.66,'#f0cc6c'],[.83,'#bb8226'],[1,'#f7e09a']].forEach(([o,C])=>G.addColorStop(o,C));y.fillStyle=G;y.fillRect(0,0,800,800);
   for(let i=0;i<520;i++){const X=r()*800,Y=r()*800;y.fillStyle=r()>.5?`rgba(255,250,210,${r()*.34})`:`rgba(120,66,6,${r()*.20})`;y.beginPath();y.moveTo(X,Y);for(let j=0;j<4;j++)y.lineTo(X+(r()-.5)*56,Y+(r()-.5)*56);y.fill()}this.tx=s;
-  const P=M[this.d.k];this.fk=Array.from({length:120},(_,i)=>{const p=P[i%P.length],[a,b,e,f]=p.b;return{x:lerp(a,e,.2+r()*.6),y:lerp(b,f,.2+r()*.6),s:Math.max(.02,p.s-1.05+r()*.35),X:400+(r()-.5)*250*(.4+r()),Y:900+(r()-.5)*60,z:3+r()*9,q:r()*6.28,d:r()>.5?1:-1}})},
+  const P=M[this.d.k];this.fk=Array.from({length:120},(_,i)=>{const p=P[i%P.length],[a,b,e,f]=p.b;return{x:lerp(a,e,.2+r()*.6),y:lerp(b,f,.2+r()*.6),s:Math.max(.02,p.s-1.05+r()*.35),X:0,Y:0,z:i%5?3+r()*6:9+r()*6,q:r()*6.28,d:r()>.5?1:-1}});
+  /* 누르기 전에는 금박이 비단 위에 고루 흩어져 있다. 서로 붙지 않게 빈 곳을 골라 놓는다 */
+  const W=w/this.k,H=h/this.k,at=[];this.fk.forEach(f=>{let b,m=-1;for(let j=0;j<9;j++){const X=(.03+r()*.94)*W,Y=(.03+(r()+r()*.25)/1.25*.70)*H,q=at.reduce((q,a)=>Math.min(q,Math.hypot(a[0]-X,a[1]-Y)),1e4);if(q>m)m=q,b=[X,Y]}at.push(b);f.X=b[0]-this.cx/this.k+400;f.Y=b[1]-this.cy/this.k+400})},
  dr_gold(t,idle){const{x,k,cx,cy,S}=this;x.drawImage(this.bg,0,0);const V=(X,Y)=>[cx+(X-400)*k,cy+(Y-400)*k];
   if(t>.6){const c=this.motif(M[this.d.k],t,this.tx,{drop:1,lw:2});x.save();x.shadowColor='rgba(110,20,40,.42)';x.shadowBlur=2.4*k;x.shadowOffsetY=1.8*k;this.put(c);x.restore();
    const s=sg(t,3.7,5.1);if(s>0&&s<1){const b=this.sh=this.sh&&this.sh.width===S?this.sh:mk(S,S),y=b.getContext('2d');y.globalCompositeOperation='source-over';y.clearRect(0,0,S,S);y.drawImage(c,0,0);y.globalCompositeOperation='source-in';const Z=lerp(-.2,1.2,io(s))*S,G=y.createLinearGradient(Z-S*.12,0,Z+S*.12,S*.12);G.addColorStop(0,'rgba(255,255,240,0)');G.addColorStop(.5,'rgba(255,255,240,.75)');G.addColorStop(1,'rgba(255,255,240,0)');y.fillStyle=G;y.fillRect(0,0,S,S);this.put(b)}}
-  for(const f of this.fk){const u=sg(t,f.s,f.s+1.25);if(u>=1)continue;const e=io(u),sw=Math.sin(u*3.14),[X,Y]=V(lerp(f.X,f.x,e)+f.d*sw*130,lerp(f.Y,f.y,e)-sw*70);x.save();x.translate(X,Y);x.rotate(f.q+u*7*f.d);x.scale(1,.35+.65*Math.abs(Math.cos(f.q+u*9)));x.globalAlpha=u>.85?(1-u)/.15:1;x.fillStyle=f.d>0?'#f6d982':'#c48a2a';const z=f.z*k*1.3;x.beginPath();x.moveTo(-z,-z*.6);x.lineTo(z*.7,-z);x.lineTo(z,z*.5);x.lineTo(-z*.5,z);x.fill();x.restore()}
+  for(const f of this.fk){const u=sg(t,f.s,f.s+1.25);if(u>=1)continue;const e=io(u),sw=Math.sin(u*3.14),[X,Y]=V(lerp(f.X,f.x,e)+f.d*sw*130,lerp(f.Y,f.y,e)-sw*70);/* 누르는 순간 바람이 인다 */
+   const a=io(sg(t,0,.6))*(1-e),L=a*(10+f.z)*k,A=f.q+u*7*f.d+a*t*2.4*f.d;x.save();x.translate(X+L*1.5*Math.sin(t*2.3+f.q),Y-L*(1.4+Math.cos(t*2+f.q)));x.rotate(A);x.scale(1,.35+.65*Math.abs(Math.cos(f.q+u*9+a*t*3)));x.globalAlpha=u>.85?(1-u)/.15:1;const z=f.z*k*1.3,G=x.createLinearGradient(-z,-z,z,z);G.addColorStop(0,'#fbe7a6');G.addColorStop(.5,f.d>0?'#e0ae4a':'#c98f30');G.addColorStop(1,f.d>0?'#f3d27a':'#a9701c');x.fillStyle=G;x.beginPath();x.moveTo(-z,-z*.6);x.lineTo(z*.7,-z);x.lineTo(z,z*.5);x.lineTo(-z*.5,z);x.fill();x.restore()}
   if(idle>0)for(let i=0;i<4;i++){const q=(idle*.45+i*.25)%1,n=Math.floor(idle*.45+i*.25),f=this.fk[(n*13+i*31)%120],[X,Y]=V(f.x,f.y),a=Math.sin(q*3.14),R=16*k*a+.1,G=x.createRadialGradient(X,Y,0,X,Y,R);G.addColorStop(0,`rgba(255,255,240,${.9*a})`);G.addColorStop(1,'rgba(255,255,240,0)');x.fillStyle=G;x.fillRect(X-R,Y-R,R*2,R*2)}},
  /* 치자빛 상의 흰 절편과 떡살 */
  pre_cake(){const{w,h,k,cx,cy,S}=this,c=mk(w,h),x=c.getContext('2d');let G=x.createLinearGradient(0,0,w*.7,h);G.addColorStop(0,'#f5d06e');G.addColorStop(1,'#e2ad3f');x.fillStyle=G;x.fillRect(0,0,w,h);this.weave(x,'255,250,220','140,80,0',8);this.folds(x,3,'rgba(255,250,225,','rgba(150,90,0,',.09);
@@ -317,7 +320,7 @@ const fit=el=>{const H=el.clientHeight,W=el.clientWidth;if(!H||!el.querySelector
 /* 링크: 이름과 문구는 # 뒤에만 담겨 서버로 가지 않는다 */
 const enc=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([v.to,v.h,v.fr,v.n||0])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>{try{const[a,b,c,n]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()))),z=(x,n)=>String(x||'').slice(0,n);return{to:z(a,12),h:z(b,40),fr:z(c,12),n:n===1||n===2?n:0}}catch{return{to:'',h:'',fr:'',n:0}}};
-const link=(d,v)=>'https://card.ddukddakdaddy.com/'+d.slug+'#'+enc(v);
+const link=(d,v)=>'https://card.ddukddakdaddy.com/'+d.slug+'-'+((v.n||0)+1)+'#'+enc(v);
 /* 문양 파일: 마음을 고르거나 카드를 받을 때 그 마음의 것만 받는다 */
 const got={},need=id=>got[id]=got[id]||new Promise((ok,no)=>{const e=document.createElement('script');e.src=F.m[id];e.onload=()=>{const add=window.MOTIF[id];for(const k in add)add[k].forEach(p=>p.p=new Path2D(p.d));
  /* 순서 정하기는 문양 전체를 가정하므로, 아직 없는 문양 자리에는 빈 것을 준다 */
@@ -377,10 +380,11 @@ const mode=m=>{if(m)document.documentElement.dataset.mode=m;else delete document
 const ro=new ResizeObserver(()=>{if(pv&&!$('edit').hidden&&pv.size()){pv.draw(d.end);fit($('pv'))}if(rc&&rc.size()){rc.draw(rc.t,rc.idle);fit($('face'))}});ro.observe($('stage'));ro.observe($('pv'));
 document.fonts?.ready.then(()=>{if(rc)fit($('face'));if(pv&&!$('edit').hidden)fit($('pv'))});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&play)run()});
-if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o)=>need(id).then(()=>{recv(by(id),{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
+if(/^(localhost|127\.)/.test(location.hostname)){window.CARDS=C;window.T={need,seek:(t,i=0)=>rc.draw(t,i),st:()=>rc&&{t:rc.t,play},recv:(id,x,n=0)=>need(id).then(()=>recv(by(id).all[n],x||{to:'',h:'',fr:''},false)),band:(id,o,n=0)=>need(id).then(()=>{recv(by(id).all[n],{to:'',h:'',fr:''},false);rc.ov=o;rc.w=0;rc.size();rc.draw(rc.d.end)}),dec,enc}}
 /* 받은 링크로 들어왔으면 카드부터. # 없는 주소는 처음 보냈던 새해 카드 그대로 */
-const slug=location.pathname.replace(/^\/|\/$|\.html$/g,''),got0=C.find(c=>c.slug===slug);
-if(got0){$('home').hidden=true;$('recv').hidden=false;const x=location.hash.length>1?dec(location.hash.slice(1)):{to:'',h:slug==='iruda'?got0.ph[1]:'',fr:'',n:0};
+/* 주소 끝의 -1~3은 문양 번호. 카톡 미리보기가 고른 문양으로 나오게 한다 */
+const[slug,num]=location.pathname.replace(/^\/|\/$|\.html$/g,'').split('-'),got0=C.find(c=>c.slug===slug);
+if(got0){$('home').hidden=true;$('recv').hidden=false;const x=location.hash.length>1?dec(location.hash.slice(1)):{to:'',h:slug==='iruda'&&!num?got0.ph[1]:'',fr:'',n:num==='2'||num==='3'?num-1:0};
  const run0=()=>need(got0.id).then(()=>recv(got0.all[x.n],x,false),()=>{$('stage').innerHTML='<button class="retry">연결이 불안정해요.<br>눌러서 다시 열기</button>';$('stage').firstChild.onclick=run0});run0()}
 document.documentElement.classList.remove('boot');
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

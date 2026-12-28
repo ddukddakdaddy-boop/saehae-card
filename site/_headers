@@ -11,21 +11,81 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /bok
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/bok-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/bok-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/bok-3
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /gamsa
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gamsa-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gamsa-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gamsa-3
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /sarang
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/sarang-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/sarang-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/sarang-3
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /gyeolhon
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gyeolhon-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gyeolhon-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gyeolhon-3
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /agi
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/agi-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/agi-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/agi-3
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /saengsin
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/saengsin-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/saengsin-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/saengsin-3
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /geongang
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/geongang-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/geongang-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/geongang-3
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /iruda
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/iruda-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/iruda-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/iruda-3
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /gaeop
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gaeop-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gaeop-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/gaeop-3
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /isa
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/isa-1
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/isa-2
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/isa-3
   Cache-Control: public, max-age=0, must-revalidate, no-transform
