@@ -14,6 +14,7 @@ const prep=M=>{
  T('nabi',620,690,1.3,1.7,.8);T('peony2',400,560,1.3,1.7,.8);T('pair',400,420,1.3,1.6,.8);M.pair[0].e=2;
  T('pome',400,460,1.4,1.7,.8);T('grape',400,440,1.4,1.7,.7);T('lotus',400,560,1.4,1.7,.8);
  T('goblin',400,340,.6,1.7,.9);T('dragon2',400,400,.6,2,.8);T('phoenix3',400,300,.6,2,.8);
+ T('sheep',210,60,.4,.75,.55);T('tiger',280,90,.4,.75,.8);T('rooster',330,100,.4,.75,.6);
  const hoop={d:'M400 97A303 303 0 1 0 400 703A303 303 0 1 0 400 97ZM400 111A289 289 0 1 1 400 689A289 289 0 1 1 400 111Z',n:1960,x:400,y:400,b:[97,97,703,703],a:26000,s:.9,e:1.8};hoop.p=new Path2D(hoop.d);
  for(const k of['deer','pine2']){M[k].forEach(p=>p.bird=1);M[k].unshift({...hoop})}
  const v=M.vine[0],R=162;M.vine=[['M0 0H800V409H'+(341+R)+'A'+R+' '+R+' 0 0 0 '+(341-R)+' 409H0Z',[60,90,460,300],270,170],['M0 800H800V409H'+(341+R)+'A'+R+' '+R+' 0 0 1 '+(341-R)+' 409H0Z',[225,500,715,710],480,620],['M179 409a162 162 0 1 0 324 0a162 162 0 1 0-324 0Z',[175,243,507,575],341,409]].map(([c,b,x,y])=>({...v,clip:new Path2D(c),b,x,y}));}
@@ -33,7 +34,7 @@ class Card{
  constructor(el,d,st){this.el=el;this.d=d;this.st=st;this.cv=el.querySelector('canvas');this.x=this.cv.getContext('2d');this.q=s=>el.querySelector(s)}
  size(){const r=this.el.getBoundingClientRect(),q=this.q1||Math.min(devicePixelRatio||1,window.cardCap||2),w=Math.round(this.el.clientWidth*q),h=Math.round(this.el.clientHeight*q);
   if(!w||!h||(w===this.w&&h===this.h))return false;this.w=this.cv.width=w;this.h=this.cv.height=h;
-  const id=this.d.id,[A,H,X,Y]={silk:[1.2,.7,.5,.32],nacre:[1.17,.7,.52,.525],porcelain:[1.19,.58,.5,.30],silver:[1.02,.5,.5,.30],sew:[1.2,.62,.5,.505],wood:[1.1,.58,.5,.295],paper:[1.12,.6,.5,.505],gold:[1.1,.56,.5,.31],cake:[1.1,.58,.5,.295],clay:[1.1,.58,.5,.295]}[id],o=this.ov;
+  const id=this.d.id,[A,H,X,Y]={silk:[1.2,.7,.5,.32],nacre:[1.17,.7,.52,.525],porcelain:[1.19,.58,.5,.30],silver:[1.02,.5,.5,.30],sew:[1.2,.62,.5,.505],wood:[1.1,.58,.5,.295],paper:[1.12,.6,.5,.505],gold:[1.1,.56,.5,.31],cake:[1.1,.58,.5,.295],clay:[1.1,.58,.5,.295],kite:[1.0,.485,.5,.314]}[id],o=this.ov;
   this.S=Math.ceil(o?o.S:Math.min(w*A,h*H)*(this.d.z||1));this.k=this.S/800;this.cx=o?o.x:w*X;this.cy=o?o.y:this.wall?h*.5:h*(this.d.y||Y);this.fl2=this.mini=null;
   this.done=null;this['pre_'+id]();return true}
  g(c){const x=c.getContext('2d');x.setTransform(this.k,0,0,this.k,0,0);return x}

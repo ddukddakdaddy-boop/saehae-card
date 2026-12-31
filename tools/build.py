@@ -7,14 +7,14 @@ shutil.rmtree('site/a',ignore_errors=True);os.makedirs('site/a')
 def put(name,b):
     if isinstance(b,str): b=b.encode()
     n,e=name.rsplit('.',1);p=f'a/{n}.{hashlib.sha256(b).hexdigest()[:10]}.{e}';open('site/'+p,'wb').write(b);return '/'+p
-SET=dict(silk=['bat','fu','plum'],paper=['mum','bamboo','chilbo'],gold=['nabi','peony2','pair'],silver=['butterfly','phoenix','turtle'],cake=['pome','grape','lotus'],wood=['crane','deer','pine2'],nacre=['peach','pine','su'],porcelain=['carp','dragon','plum2'],sew=['peony','vine','phoenix2'],clay=['goblin','dragon2','phoenix3'])
-SLUG=dict(silk=('bok','새해','#4b1534'),paper=('gamsa','감사','#3a1a0a'),gold=('sarang','사랑','#ecb0b3'),silver=('gyeolhon','결혼 축하','#c3d8d0'),cake=('agi','아기 축하','#eabf56'),wood=('saengsin','생신 축하','#8a5029'),nacre=('geongang','건강을 바라는','#0c0a0a'),porcelain=('iruda','응원','#edf0ee'),sew=('gaeop','개업 축하','#17324a'),clay=('isa','이사 축하','#232a3a'))
+SET=dict(silk=['bat','fu','plum'],paper=['mum','bamboo','chilbo'],gold=['nabi','peony2','pair'],silver=['butterfly','phoenix','turtle'],cake=['pome','grape','lotus'],wood=['crane','deer','pine2'],nacre=['peach','pine','su'],porcelain=['carp','dragon','plum2'],sew=['peony','vine','phoenix2'],clay=['goblin','dragon2','phoenix3'],kite=['sheep','tiger','rooster'])
+SLUG=dict(silk=('bok','새해','#4b1534'),paper=('gamsa','감사','#3a1a0a'),gold=('sarang','사랑','#ecb0b3'),silver=('gyeolhon','결혼 축하','#c3d8d0'),cake=('agi','아기 축하','#eabf56'),wood=('saengsin','생신 축하','#8a5029'),nacre=('geongang','건강을 바라는','#0c0a0a'),porcelain=('iruda','응원','#edf0ee'),sew=('gaeop','개업 축하','#17324a'),clay=('isa','이사 축하','#232a3a'),kite=('seol','설날','#5c9cc4'))
 M=json.load(open('src/motif.json'))
 F=dict(m={i:put(f'm-{i}.js','(window.MOTIF=window.MOTIF||{}).'+i+'='+json.dumps({k:M[k] for k in ks},separators=(',',':'))) for i,ks in SET.items()},
        b={i:put(f'b-{i}.jpg',open(f'app/band/{i}.jpg','rb').read()) if os.path.exists(f'app/band/{i}.jpg') else '' for i in SET})
 ui,al=[put(f'font-{n}.woff2',open(f'app/font-{n}.woff2','rb').read()) for n in('ui','all')]
 css=put('app.css',R('style.css').replace('__UI__',ui).replace('__ALL__',al))
-js=put('app.js','{\nconst M={},F='+json.dumps(F)+';\n'+R('engine.js')+R('sound.js')+R('materials.js')+R('materials2.js')+R('app.js')+'}\n')
+js=put('app.js','{\nconst M={},F='+json.dumps(F)+';\n'+R('engine.js')+R('sound.js')+R('materials.js')+R('materials2.js')+R('materials3.js')+R('app.js')+'}\n')
 def page(slug,title,desc,img,col,extra=''):
     return f'''<!DOCTYPE html>
 <html lang="ko" class="{'boot' if slug else ''}"><head><meta charset="utf-8">

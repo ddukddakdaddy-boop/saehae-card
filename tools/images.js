@@ -1,7 +1,7 @@
 // 띠(app/band), 카톡 미리보기(site/p/*.jpg), 아이콘을 그린다. 먼저 build.py와 serve.py 8123, 끝나면 build.py를 다시 (playwright 필요)
 const {chromium}=require('playwright'),path=require('path'),A=path.join(__dirname,'..'),U='http://127.0.0.1:8123/';
-const O={silk:{S:620,x:735,y:180},nacre:{S:760,x:760,y:150},porcelain:{S:700,x:790,y:165},silver:{S:660,x:745,y:160},sew:{S:760,x:760,y:165},wood:{S:700,x:780,y:165},paper:{S:640,x:745,y:165},gold:{S:640,x:750,y:165},cake:{S:640,x:765,y:165},clay:{S:640,x:765,y:165}};
-const P={silk:['bok',620],paper:['gamsa',640],gold:['sarang',660],silver:['gyeolhon',760],cake:['agi',640],wood:['saengsin',640],nacre:['geongang',660],porcelain:['iruda',630],sew:['gaeop',620],clay:['isa',620]};
+const O={silk:{S:620,x:735,y:180},nacre:{S:760,x:760,y:150},porcelain:{S:700,x:790,y:165},silver:{S:660,x:745,y:160},sew:{S:760,x:760,y:165},wood:{S:700,x:780,y:165},paper:{S:640,x:745,y:165},gold:{S:640,x:750,y:165},cake:{S:640,x:765,y:165},clay:{S:640,x:765,y:165},kite:{S:560,x:760,y:262}};
+const P={silk:['bok',620],paper:['gamsa',640],gold:['sarang',660],silver:['gyeolhon',760],cake:['agi',640],wood:['saengsin',640],nacre:['geongang',660],porcelain:['iruda',630],sew:['gaeop',620],clay:['isa',620],kite:['seol',600]};
 (async()=>{const b=await chromium.launch(),css='#stage{width:100%!important}.t,.bar{display:none!important}';
 const job=async(w,h,f,s=1)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:s});await p.goto(U);await p.waitForTimeout(300);await p.addStyleTag({content:css});await f(p);await p.close()};
 await Promise.all([

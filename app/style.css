@@ -74,3 +74,4 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 20px 16
 #pats svg{display:block;width:100%;aspect-ratio:1;border-radius:14px;fill:currentColor;fill-rule:evenodd;box-sizing:border-box;padding:6px;outline:2px solid transparent;outline-offset:3px}
 #pats span{display:block;margin-top:9px}
 #pats [aria-pressed=true] svg{outline-color:var(--main)}#pats [aria-pressed=true] span{font-weight:700}
+.kite{color:#17324f;background:#93c1d8}.kite .to{top:57.6cqh;text-align:center}.kite .h{top:61.6cqh;text-align:center}.kite .m{top:78.5cqh;text-align:center;left:9cqw;right:9cqw}.kite .c{text-align:center;color:#3f5468}

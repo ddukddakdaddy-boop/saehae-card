@@ -1,5 +1,5 @@
-@font-face{font-family:Pretendard;font-weight:45 920;font-display:swap;src:url(/a/font-ui.84d7f6db32.woff2) format("woff2")}
-@font-face{font-family:PretendardAll;font-weight:45 920;font-display:swap;src:url(/a/font-all.550030f807.woff2) format("woff2")}
+@font-face{font-family:Pretendard;font-weight:45 920;font-display:swap;src:url(/a/font-ui.0455c75532.woff2) format("woff2")}
+@font-face{font-family:PretendardAll;font-weight:45 920;font-display:swap;src:url(/a/font-all.2f6986410a.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151416);--ink:light-dark(#1b191a,#f4f2f0);--sub:light-dark(#615c5e,#aea8aa);--line:light-dark(#dcd8d9,#3a3639);--field:light-dark(#f4f2f2,#232024);--main:light-dark(#a3172c,#c92f45);--f:Pretendard,PretendardAll,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--r:12px}
 :root[data-theme=light],:root[data-mode=light]{color-scheme:light}:root[data-theme=dark],:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -74,3 +74,4 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 20px 16
 #pats svg{display:block;width:100%;aspect-ratio:1;border-radius:14px;fill:currentColor;fill-rule:evenodd;box-sizing:border-box;padding:6px;outline:2px solid transparent;outline-offset:3px}
 #pats span{display:block;margin-top:9px}
 #pats [aria-pressed=true] svg{outline-color:var(--main)}#pats [aria-pressed=true] span{font-weight:700}
+.kite{color:#17324f;background:#93c1d8}.kite .to{top:57.6cqh;text-align:center}.kite .h{top:61.6cqh;text-align:center}.kite .m{top:78.5cqh;text-align:center;left:9cqw;right:9cqw}.kite .c{text-align:center;color:#3f5468}

@@ -25,11 +25,12 @@ const tune=(id,P,ht,end)=>{const n=Math.round((end+1.6)*SR),bus=()=>[0,0,0].map(
   nacre(){const F=[1318.5,1480,1760,1975.5,2217.5];let l=-1;P.map(p=>p.s+p.e*.7).sort((a,b)=>a-b).forEach(t=>{if(t-l<.055)return;l=t;hit(t,shell(F[r()*5|0]),.10+r()*.08,r()*1.4-.7,.6)});return[[0,220],[.28,277.18],[.56,329.63]]},
   porcelain(){drop(.02,560,.36);drop(.37,680,.16,-.4);drop(.66,610,.10,.4);wind(.1,2.6,260,520,.8,.16,-.3,.3,.4);drop(2.15,760,.12,.2);drop(2.9,860,.07,-.3);return[[0,246.94],[.26,329.63],[.52,493.88]]},
   sew(){for(let i=0;i<7;i++)wind(.08+i*.38+r()*.07,.30,1500+r()*300,3000+r()*500,1.3,.12,i%2?.35:-.35,i%2?-.1:.1,.25);return[[0,233.08],[.22,293.66],[.44,349.23]]},
+  kite(){wind(.35,.55,900,1500,1.3,.11,-.3,.1,.5);wind(.95,.7,1000,1700,1.3,.12,.2,-.2,.5);wind(1.95,2.7,320,980,.9,.34,-.5,.6,.35);for(let t=2.05,g=.075;t<3.5;t+=g){g=t<2.6?g*.93:g*1.035;hit(t,[[1650,.6,.006],[2480,.35,.004],[620,.4,.012]],.07+.03*r(),.35,.4)}return[[0,196],[.22,293.66],[.44,392],[.7,440]]},
   clay(){wind(0,3.3,230,560,.9,.30,-.5,.4,.45);[[.75,1396.9,.085],[1.12,1760,.05],[2.2,1396.9,.045]].forEach(([t,f,g],i)=>hit(t,silver(f).map(([f,a,d])=>[f,a,d*2]),g,i%2?.5:.2,1,.004));return[[0,196],[.32,246.94],[.64,293.66]]}
  }[id]();
  /* 재료 소리와 가락의 크기를 따로 맞춘 뒤 더한다: 가장 큰 0.4초 기준 */
  const even=v=>{const W=SR*.4|0;let m=1e-9;for(let s=0;s+W<n;s+=W>>2){let e=0;for(let i=s;i<s+W;i++)e+=A[i]*A[i]+B[i]*B[i];m=Math.max(m,e/W/2)}const g=v/Math.sqrt(m);for(const b of[A,B,wet])for(let i=0;i<n;i++)b[i]*=g;return[A,B,wet]};
- const fx=even({sew:.036,paper:.04,gold:.055,nacre:.045}[id]||.05);[A,B,wet]=bus();Q.forEach(([t,f],i)=>string(ht-.05+t,f,.62-.06*i,[-.2,.05,.25][i]));even(.068).forEach((b,c)=>{for(let i=0;i<n;i++)b[i]+=fx[c][i]});const dry=[A,B];
+ const fx=even({sew:.036,paper:.04,gold:.055,nacre:.045,kite:.04}[id]||.05);[A,B,wet]=bus();Q.forEach(([t,f],i)=>string(ht-.05+t,f,.62-.06*i,[-.2,.05,.25,0][i]));even(.068).forEach((b,c)=>{for(let i=0;i<n;i++)b[i]+=fx[c][i]});const dry=[A,B];
  /* 작은 방의 울림 */
  const O=dry.map((d,c)=>{const o=new Float32Array(n),K=[1187,1277,1423,1559].map(k=>k+c*37);for(const k of K){const b=new Float32Array(k);let j=0,l=0;for(let i=0;i<n;i++){const y=b[j];l+=.45*(y-l);b[j]=wet[i]+l*.74;o[i]+=y*.13;if(++j===k)j=0}}for(const k of[347+c*11,113+c*7]){const b=new Float32Array(k);let j=0;for(let i=0;i<n;i++){const y=b[j],x=o[i]+y*.6;b[j]=x;o[i]=y-x*.6;if(++j===k)j=0}}for(let i=0;i<n;i++)o[i]+=d[i];return o});
  /* 끝을 부드럽게 줄이고, 튀는 소리는 둥글게 누른다 */
